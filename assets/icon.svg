@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <rect width="512" height="256" rx="116" fill="url(#shine)"/>
+  <!-- Basket handle -->
+  <path d="M180 218 C180 144, 332 144, 332 218" fill="none" stroke="#FFFFFF" stroke-width="24" stroke-linecap="round"/>
+  <!-- Basket body -->
+  <path d="M112 222 L400 222 C412 222 420 233 417 245 L384 374 C379 394 361 408 340 408 L172 408 C151 408 133 394 128 374 L95 245 C92 233 100 222 112 222 Z" fill="#FFFFFF"/>
+  <!-- Checkmark inside basket -->
+  <path d="M196 314 L238 354 L322 270" fill="none" stroke="#059669" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Sparkle accent -->
+  <circle cx="386" cy="134" r="18" fill="#FDE68A"/>
+  <path d="M386 102 L386 166 M354 134 L418 134" stroke="#FDE68A" stroke-width="8" stroke-linecap="round"/>
+</svg>
