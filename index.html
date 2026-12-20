@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F9D68" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="סַלִּית" />
+  <meta name="description" content="סַלִּית — רשימת קניות חכמה ומשותפת לכל הבית" />
+  <title>סַלִּית — רשימת קניות משותפת</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Sticky Header -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <img src="./assets/icon.svg" alt="סַלִּית" class="brand-logo" />
+          <div class="brand-text">
+            <h1 class="brand-title">סַלִּית</h1>
+            <button id="syncStatusBtn" class="sync-pill" type="button" title="סטטוס סנכרון ושיתוף">
+              <span class="sync-dot" id="syncDot"></span>
+              <span id="syncLabel">מקומי</span>
+            </button>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="openRecipeBtn" class="icon-btn accent-btn" type="button" title="המרת מתכון לרשימה" aria-label="מתכון לרשימה">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/></svg>
+            <span class="btn-label">מתכון</span>
+          </button>
+          <button id="openShareBtn" class="icon-btn" type="button" title="שיתוף עם בני הבית" aria-label="שיתוף">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </button>
+          <button id="themeToggleBtn" class="icon-btn" type="button" title="מצב בהיר / כהה" aria-label="החלפת ערכת נושא">
+            <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            <svg id="themeIconMoon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+          <button id="openSettingsBtn" class="icon-btn" type="button" title="הגדרות" aria-label="הגדרות">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Lists Switcher Bar -->
+      <div class="lists-bar" id="listsBar" role="tablist" aria-label="רשימות קניות"></div>
+
+      <!-- View Mode Tabs -->
+      <div class="view-tabs" role="tablist">
+        <button id="tabListBtn" class="view-tab active" data-view="list" type="button" role="tab" aria-selected="true">
+          <span>📋 הרשימה</span>
+          <span class="tab-count" id="activeRemainingBadge">0</span>
+        </button>
+        <button id="tabFrequentBtn" class="view-tab" data-view="frequent" type="button" role="tab" aria-selected="false">
+          <span>⭐ קבועים והיסטוריה</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="app-main">
+      <!-- Active List View -->
+      <section id="listView" class="view-panel">
+        <!-- Progress & Filter Bar -->
+        <div id="listControls" class="list-controls">
+          <div class="progress-row">
+            <span id="progressText" class="progress-text">הרשימה ריקה</span>
+            <div class="progress-actions">
+              <button id="toggleGroupBtn" class="chip-btn active" type="button" title="מיון לפי מחלקות">לפי מחלקות</button>
+              <button id="toggleHideCheckedBtn" class="chip-btn" type="button" title="הסתר מוצרים שכבר בעגלה">רק שנשארו</button>
+              <button id="clearCheckedBtn" class="chip-btn danger hidden" type="button">נקה מסומנים</button>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Items Container -->
+        <div id="itemsContainer" class="items-container"></div>
+      </section>
+
+      <!-- Frequent & History View -->
+      <section id="frequentView" class="view-panel hidden">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="frequentSearchInput" type="search" placeholder="חפש מוצר קבוע להוספה מהירה..." autocomplete="off" />
+        </div>
+        <div id="frequentContainer" class="frequent-container"></div>
+      </section>
+    </main>
+
+    <!-- Smart Bottom Chat-Style Input Dock -->
+    <footer class="input-dock" id="inputDock">
+      <!-- Live Parsed Preview Chips -->
+      <div id="parsePreview" class="parse-preview hidden"></div>
+
+      <!-- Listening Overlay Bar -->
+      <div id="voiceBanner" class="voice-banner hidden">
+        <div class="voice-waves">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div class="voice-info">
+          <strong id="voiceStatusTitle">מקשיב בעברית...</strong>
+          <span id="voiceTranscript">אמור למשל: "שני חלב, קוטג', לחם ועגבניות"</span>
+        </div>
+        <button id="stopVoiceBtn" class="voice-stop-btn" type="button">סיום</button>
+      </div>
+
+      <form id="smartAddForm" class="smart-input-form" autocomplete="off">
+        <button id="voiceBtn" class="dock-btn mic-btn" type="button" title="הוספה בדיבור בעברית" aria-label="הכתבה קולית">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+        </button>
+        <div class="input-wrapper">
+          <textarea
+            id="smartInput"
+            rows="1"
+            placeholder="הוסף פריטים: 2 חלב, קוטג', 3 עגבניות..."
+            aria-label="הוספת פריטים לרשימה"
+          ></textarea>
+          <span id="aiModeBadge" class="ai-badge hidden" title="מופעל עם Gemini AI">✨ AI</span>
+        </div>
+        <button id="sendBtn" class="dock-btn send-btn" type="submit" title="הוסף לרשימה" aria-label="הוסף לרשימה">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+        </button>
+      </form>
+    </footer>
+  </div>
+
+  <!-- Toast / Undo Snackbar -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Modal Backdrop -->
+  <div id="modalBackdrop" class="modal-backdrop hidden"></div>
+
+  <!-- 1. Welcome / Name Prompt Modal -->
+  <div id="welcomeModal" class="modal-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h2 id="welcomeTitle">ברוכים הבאים לסַלִּית! 🛒</h2>
+    </div>
+    <div class="sheet-body">
+      <p class="muted-text" id="welcomeSubtitle">איך לקרוא לך ברשימה המשותפת? (כך בני הבית יראו מי הוסיף כל פריט)</p>
+      <div class="form-group">
+        <label for="welcomeNameInput">השם שלך</label>
+        <input id="welcomeNameInput" type="text" placeholder="למשל: אורי, נועה, אמא..." maxlength="24" />
+      </div>
+      <div id="welcomeJoinInfo" class="info-box hidden"></div>
+      <button id="welcomeSaveBtn" class="primary-btn full-width" type="button">בוא נתחיל</button>
+    </div>
+  </div>
+
+  <!-- 2. Edit Item Modal -->
+  <div id="editItemModal" class="modal-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="editItemTitle">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h2 id="editItemTitle">עריכת פריט</h2>
+      <button class="close-modal-btn" data-close-modal type="button" aria-label="סגור">✕</button>
+    </div>
+    <form id="editItemForm" class="sheet-body">
+      <input type="hidden" id="editItemId" />
+      <div class="form-group">
+        <label for="editItemName">שם המוצר</label>
+        <input id="editItemName" type="text" required />
+      </div>
+      <div class="form-row">
+        <div class="form-group flex-1">
+          <label for="editItemQty">כמות</label>
+          <div class="stepper">
+            <button type="button" id="qtyMinusBtn" class="stepper-btn">−</button>
+            <input id="editItemQty" type="text" inputmode="decimal" value="1" />
+            <button type="button" id="qtyPlusBtn" class="stepper-btn">+</button>
+          </div>
+        </div>
+        <div class="form-group flex-1">
+          <label for="editItemUnit">יחידה</label>
+          <select id="editItemUnit">
+            <option value="">יח' (רגיל)</option>
+            <option value="ק&quot;ג">ק"ג</option>
+            <option value="גרם">גרם</option>
+            <option value="ליטר">ליטר</option>
+            <option value="חבילה">חבילה</option>
+            <option value="מארז">מארז</option>
+            <option value="שקית">שקית</option>
+            <option value="בקבוק">בקבוק</option>
+            <option value="קופסה">קופסה</option>
+            <option value="גביע">גביע</option>
+            <option value="צרור">צרור</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="editItemNote">הערה (מותג, אחוז שומן, סוג...)</label>
+        <input id="editItemNote" type="text" placeholder="למשל: 3% תנובה, בשלות, ללא גלוטן..." />
+      </div>
+      <div class="form-group">
+        <label>מחלקה (בחירה ידנית תילמד אוטומטית לפעם הבאה)</label>
+        <div id="editCategoryGrid" class="category-grid"></div>
+      </div>
+      <div class="sheet-actions">
+        <button id="deleteItemBtn" class="danger-outline-btn" type="button">מחק פריט</button>
+        <button type="submit" class="primary-btn flex-1">שמור שינויים</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 3. New / Manage List Modal -->
+  <div id="listModal" class="modal-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="listModalTitle">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h2 id="listModalTitle">רשימה חדשה</h2>
+      <button class="close-modal-btn" data-close-modal type="button" aria-label="סגור">✕</button>
+    </div>
+    <form id="listForm" class="sheet-body">
+      <input type="hidden" id="editListId" />
+      <div class="form-group">
+        <label for="listNameInput">שם הרשימה</label>
+        <input id="listNameInput" type="text" placeholder="למשל: סופר, פארם, שוק, טיול..." required maxlength="24" />
+      </div>
+      <div class="form-group">
+        <label>אייקון</label>
+        <div id="listIconPicker" class="emoji-picker"></div>
+      </div>
+      <div class="sheet-actions">
+        <button id="deleteListBtn" class="danger-outline-btn hidden" type="button">מחק רשימה</button>
+        <button type="submit" class="primary-btn flex-1" id="saveListBtn">צור רשימה</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 4. Recipe to Shopping List Modal -->
+  <div id="recipeModal" class="modal-sheet tall hidden" role="dialog" aria-modal="true" aria-labelledby="recipeModalTitle">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h2 id="recipeModalTitle">✨ המרת מתכון לרשימת קניות</h2>
+      <button class="close-modal-btn" data-close-modal type="button" aria-label="סגור">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div id="recipeInputStep">
+        <p class="muted-text">הדביקו כאן טקסט של מתכון (או רשימת מצרכים) — המערכת תחלץ את המצרכים והכמויות ותמיין לפי מחלקות.</p>
+        <div class="form-group">
+          <div class="label-row">
+            <label for="recipeTextarea">טקסט המתכון</label>
+            <button id="fillSampleRecipeBtn" class="link-btn" type="button">נסה דוגמה: שקשוקה 🍳</button>
+          </div>
+          <textarea id="recipeTextarea" rows="7" placeholder="למשל:&#10;מצרכים:&#10;6 עגבניות בשלות&#10;2 פלפלים אדומים&#10;1 בצל גדול&#10;4 שיני שום&#10;6 ביצים&#10;חצי צרור כוסברה..."></textarea>
+        </div>
+        <button id="extractRecipeBtn" class="primary-btn full-width" type="button">חלץ מצרכים מהמתכון</button>
+      </div>
+
+      <div id="recipeReviewStep" class="hidden">
+        <div class="review-header">
+          <span id="recipeSummaryText" class="muted-text"></span>
+          <button id="backToRecipeInputBtn" class="link-btn" type="button">← ערוך טקסט</button>
+        </div>
+        <p class="hint-text">הורידו סימון ממצרכים שכבר יש לכם בבית (כמו מלח, שמן או מים):</p>
+        <div id="recipeIngredientsList" class="recipe-checklist"></div>
+        <div class="sheet-actions sticky-actions">
+          <button id="confirmRecipeAddBtn" class="primary-btn full-width" type="button">הוסף מצרכים נבחרים לרשימה</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Household & Live Sync Share Modal -->
+  <div id="shareModal" class="modal-sheet tall hidden" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h2 id="shareModalTitle">👨‍👩‍👧‍👦 שיתוף וסנכרון בין טלפונים</h2>
+      <button class="close-modal-btn" data-close-modal type="button" aria-label="סגור">✕</button>
+    </div>
+    <div class="sheet-body">
+      <!-- User identity -->
+      <div class="card-block">
+        <div class="form-group compact">
+          <label for="profileNameInput">השם שלך ברשימה</label>
+          <div class="inline-form">
+            <input id="profileNameInput" type="text" maxlength="24" />
+            <button id="saveProfileNameBtn" class="secondary-btn" type="button">שמור</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Household Code & Invite -->
+      <div class="card-block">
+        <div class="household-header">
+          <div>
+            <span class="small-label">קוד הבית שלכם</span>
+            <div class="code-display" id="householdCodeDisplay">SL-0000</div>
+          </div>
+          <span id="cloudStatusTag" class="status-tag local">מצב מקומי</span>
+        </div>
+
+        <div id="membersList" class="members-row"></div>
+
+        <div class="share-buttons">
+          <button id="copyInviteLinkBtn" class="primary-btn flex-1" type="button">🔗 העתק קישור הזמנה</button>
+          <button id="whatsappInviteBtn" class="whatsapp-btn flex-1" type="button">💬 שלח בוואטסאפ</button>
+        </div>
+        <p class="hint-text" id="shareHintText"></p>
+      </div>
+
+      <!-- Join Another Household -->
+      <div class="card-block">
+        <div class="form-group compact">
+          <label for="joinCodeInput">יש לך קוד בית מבן/בת הזוג? הצטרף כאן:</label>
+          <div class="inline-form">
+            <input id="joinCodeInput" type="text" placeholder="למשל: SL-4829" dir="ltr" />
+            <button id="joinHouseholdBtn" class="secondary-btn" type="button">הצטרף</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Firebase Live Cloud Sync Setup -->
+      <details class="card-block accordion" id="firebaseSetupAccordion">
+        <summary>☁️ הגדרת סנכרון חי בענן בין טלפונים (Firebase חינמי)</summary>
+        <div class="accordion-content">
+          <p class="muted-text">כדי שמספר טלפונים יסתנכרנו בזמן אמת מכל מקום, מחברים פרויקט Firebase חינמי פעם אחת (לוקח 2 דקות). לאחר החיבור, קישור ההזמנה מעביר את ההגדרה אוטומטית לשאר בני הבית!</p>
+          <ol class="setup-steps">
+            <li>נכנסים ל-<a href="https://console.firebase.google.com/" target="_blank" rel="noopener">Firebase Console</a> ויוצרים פרויקט חדש (חינמי).</li>
+            <li>בתפריט Build בוחרים <strong>Firestore Database</strong> → Create database → Test mode.</li>
+            <li>בהגדרות הפרויקט (⚙️ Project Settings) מוסיפים אפליקציית Web (<code>&lt;/&gt;</code>) ומעתיקים את אובייקט ה-<code>firebaseConfig</code>.</li>
+            <li>מדביקים כאן ולוחצים "חבר סנכרון ענן":</li>
+          </ol>
+          <div class="form-group">
+            <label for="firebaseConfigInput">הדבק כאן את ה-firebaseConfig (JSON או קטע הקוד)</label>
+            <textarea id="firebaseConfigInput" rows="5" dir="ltr" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "appId": "..."}'></textarea>
+          </div>
+          <div class="sheet-actions">
+            <button id="disconnectCloudBtn" class="danger-outline-btn hidden" type="button">נתק ענן</button>
+            <button id="connectCloudBtn" class="primary-btn flex-1" type="button">חבר סנכרון ענן</button>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- 6. Settings Modal -->
+  <div id="settingsModal" class="modal-sheet tall hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h2 id="settingsModalTitle">⚙️ הגדרות</h2>
+      <button class="close-modal-btn" data-close-modal type="button" aria-label="סגור">✕</button>
+    </div>
+    <div class="sheet-body">
+      <!-- PWA Install Card -->
+      <div class="card-block" id="installAppCard">
+        <h3>📱 התקנה על מסך הבית בטלפון</h3>
+        <p class="muted-text" id="installHintText">אפשר להתקין את סַלִּית כאפליקציה לכל דבר במסך הבית — בלי חנות אפליקציות.</p>
+        <button id="installPwaBtn" class="primary-btn full-width hidden" type="button">התקן אפליקציה עכשיו</button>
+      </div>
+
+      <!-- Gemini AI Boost -->
+      <div class="card-block">
+        <h3>✨ שדרוג עם Gemini AI (אופציונלי)</h3>
+        <p class="muted-text">האפליקציה כוללת מנוע עברי חכם מובנה וחינמי שעובד מיידית. ניתן להוסיף מפתח API חינמי מ-<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> לפירוק חכם עוד יותר של מתכונים ארוכים והודעות חופשיות.</p>
+        <div class="form-group compact">
+          <label for="geminiKeyInput">מפתח Gemini API (נשמר רק במכשיר שלך)</label>
+          <div class="inline-form">
+            <input id="geminiKeyInput" type="password" dir="ltr" placeholder="AIzaSy..." />
+            <button id="saveGeminiKeyBtn" class="secondary-btn" type="button">שמור</button>
+          </div>
+        </div>
+        <div id="geminiStatusRow" class="status-inline hidden">
+          <span>✅ מצב Gemini AI פעיל</span>
+          <button id="clearGeminiKeyBtn" class="link-btn danger-text" type="button">הסר מפתח</button>
+        </div>
+      </div>
+
+      <!-- Data Management -->
+      <div class="card-block">
+        <h3>💾 גיבוי וניהול נתונים</h3>
+        <div class="share-buttons">
+          <button id="exportDataBtn" class="secondary-btn flex-1" type="button">ייצוא גיבוי (JSON)</button>
+          <button id="loadDemoDataBtn" class="secondary-btn flex-1" type="button">טען רשימה לדוגמה</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts (deferred, work both on HTTP/HTTPS and file://) -->
+  <script defer src="./js/categories.js"></script>
+  <script defer src="./js/parser.js"></script>
+  <script defer src="./js/recipe.js"></script>
+  <script defer src="./js/gemini.js"></script>
+  <script defer src="./js/voice.js"></script>
+  <script defer src="./js/store.js"></script>
+  <script defer src="./js/ui.js"></script>
+  <script defer src="./js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "סַלִּית — רשימת קניות משותפת וחכמה",
+  "short_name": "סַלִּית",
+  "description": "אפליקציית רשימת קניות חכמה ומשותפת לבית בעברית עם מיון אוטומטי למחלקות, הכתבה קולית והמרת מתכונים",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "he",
+  "background_color": "#F7F8F5",
+  "theme_color": "#0F9D68",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
