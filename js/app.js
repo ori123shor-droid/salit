@@ -12,7 +12,7 @@
     editSelectedStatus: 'active', // 'active' | 'checked' | 'missing'
     listSelectedEmoji: '🛒',
     recipeExtracted: [],
-    pendingCouponRaw: '',
+    pendingCouponDrafts: [],
     deferredInstallPrompt: null
   };
 
@@ -334,7 +334,7 @@
 
     smartInput.addEventListener('input', () => {
       smartInput.style.height = 'auto';
-      smartInput.style.height = Math.min(smartInput.scrollHeight, 110) + 'px';
+      smartInput.style.height = Math.min(smartInput.scrollHeight, 180) + 'px';
 
       const val = smartInput.value.trim();
       if (val.length > 2) {
@@ -346,8 +346,9 @@
       }
     });
 
+    // Enter inserts a new line between items; only clicking '+' (or Ctrl+Enter) submits!
     smartInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey) {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
         e.preventDefault();
         smartForm.requestSubmit();
       }
@@ -435,58 +436,82 @@
       btn.disabled = true;
       btn.textContent = 'מסנן הודעה...';
 
-      let parsed = null;
+      let parsedList = [];
       try {
         if (Salit.gemini.isEnabled()) {
           try {
-            parsed = await Salit.gemini.parseCouponAI(raw);
+            parsedList = await Salit.gemini.parseCouponsAI(raw);
           } catch {
-            parsed = Salit.coupons.parseCouponLocal(raw);
+            parsedList = Salit.coupons.parseCouponsLocal(raw);
           }
         } else {
-          parsed = Salit.coupons.parseCouponLocal(raw);
+          parsedList = Salit.coupons.parseCouponsLocal(raw);
         }
       } finally {
         btn.disabled = false;
-        btn.textContent = '✨ סנן הודעה והצג קופון';
+        btn.textContent = '✨ סנן הודעה והצג קופונים';
       }
 
-      if (!parsed) return;
-      uiState.pendingCouponRaw = raw;
-      document.getElementById('couponPreviewStore').value = parsed.store || '';
-      document.getElementById('couponPreviewSummary').value = parsed.summary || '';
-      document.getElementById('couponPreviewCode').value = parsed.code || '';
-      document.getElementById('couponPreviewExpiry').value = parsed.expiry || '';
-      document.getElementById('couponPreviewLink').value = parsed.link || '';
+      if (!parsedList || !parsedList.length) return;
+      uiState.pendingCouponDrafts = parsedList;
+      Salit.ui.renderCouponPreviewList(uiState.pendingCouponDrafts);
       document.getElementById('couponPreviewBox').classList.remove('hidden');
+    });
+
+    document.getElementById('couponPreviewList').addEventListener('input', (e) => {
+      const itemEl = e.target.closest('[data-draft-idx]');
+      const field = e.target.getAttribute('data-draft-field');
+      if (!itemEl || !field) return;
+      const idx = Number(itemEl.getAttribute('data-draft-idx'));
+      if (uiState.pendingCouponDrafts[idx]) {
+        uiState.pendingCouponDrafts[idx][field] = e.target.value;
+      }
+    });
+
+    document.getElementById('couponPreviewList').addEventListener('click', (e) => {
+      const rmBtn = e.target.closest('[data-remove-draft]');
+      if (!rmBtn) return;
+      const idx = Number(rmBtn.getAttribute('data-remove-draft'));
+      uiState.pendingCouponDrafts.splice(idx, 1);
+      if (uiState.pendingCouponDrafts.length === 0) {
+        document.getElementById('couponPreviewBox').classList.add('hidden');
+      } else {
+        Salit.ui.renderCouponPreviewList(uiState.pendingCouponDrafts);
+      }
     });
 
     document.getElementById('cancelCouponPreviewBtn').addEventListener('click', () => {
       document.getElementById('couponPreviewBox').classList.add('hidden');
+      uiState.pendingCouponDrafts = [];
     });
 
     document.getElementById('saveCouponBtn').addEventListener('click', () => {
-      const store = document.getElementById('couponPreviewStore').value.trim() || 'קופון כללי';
-      const summary = document.getElementById('couponPreviewSummary').value.trim();
-      const code = document.getElementById('couponPreviewCode').value.trim();
-      const expiry = document.getElementById('couponPreviewExpiry').value.trim();
-      const link = document.getElementById('couponPreviewLink').value.trim();
-      if (!summary && !code) {
+      const valid = uiState.pendingCouponDrafts
+        .map((d) => ({
+          ...d,
+          store: String(d.store || 'קופון כללי').trim() || 'קופון כללי',
+          summary: String(d.summary || '').trim(),
+          code: String(d.code || '').trim(),
+          cvv: String(d.cvv || '').trim(),
+          expiry: String(d.expiry || '').trim(),
+          link: String(d.link || '').trim()
+        }))
+        .filter((d) => d.summary || d.code);
+
+      if (!valid.length) {
         Salit.ui.showToast('נא להזין לפחות תיאור הטבה או קוד קופון');
         return;
       }
-      Salit.store.addCoupon({
-        store,
-        summary: summary || `קופון ל-${store}`,
-        code,
-        expiry,
-        link,
-        rawText: uiState.pendingCouponRaw
-      });
+
+      Salit.store.addCoupons(valid);
       document.getElementById('couponRawInput').value = '';
       document.getElementById('couponPreviewBox').classList.add('hidden');
-      uiState.pendingCouponRaw = '';
-      Salit.ui.showToast(`הקופון של ${store} נשמר ושותף עם הבית 🎟️`);
+      uiState.pendingCouponDrafts = [];
+      Salit.ui.showToast(
+        valid.length === 1
+          ? `הקופון של ${valid[0].store} נשמר ושותף עם הבית 🎟️`
+          : `נשמרו ${valid.length} קופונים נפרדים ושותפו עם הבית 🎟️`
+      );
     });
 
     document.getElementById('couponsContainer').addEventListener('click', async (e) => {

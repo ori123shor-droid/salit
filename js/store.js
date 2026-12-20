@@ -596,13 +596,13 @@
   }
 
   // Coupons actions
-  function addCoupon(couponObj) {
-    data.coupons = data.coupons || [];
-    const coupon = {
+  function buildCouponEntity(couponObj) {
+    return {
       id: uid('cpn'),
       store: String(couponObj.store || 'קופון כללי').trim(),
       summary: String(couponObj.summary || 'קופון שמור').trim(),
       code: String(couponObj.code || '').trim(),
+      cvv: String(couponObj.cvv || '').trim(),
       expiry: String(couponObj.expiry || '').trim(),
       link: String(couponObj.link || '').trim(),
       rawText: String(couponObj.rawText || '').trim(),
@@ -612,9 +612,27 @@
       createdAt: Date.now(),
       updatedAt: Date.now()
     };
+  }
+
+  function addCoupon(couponObj) {
+    data.coupons = data.coupons || [];
+    const coupon = buildCouponEntity(couponObj);
     data.coupons.unshift(coupon);
     commit();
     return coupon;
+  }
+
+  function addCoupons(couponList) {
+    data.coupons = data.coupons || [];
+    const created = [];
+    // Keep original order by iterating in reverse when unshifting
+    for (let i = (couponList || []).length - 1; i >= 0; i--) {
+      const c = buildCouponEntity(couponList[i]);
+      data.coupons.unshift(c);
+      created.unshift(c);
+    }
+    if (created.length) commit();
+    return created;
   }
 
   function toggleCouponUsed(couponId) {
@@ -727,6 +745,7 @@
     restoreItems,
     clearCheckedItems,
     addCoupon,
+    addCoupons,
     toggleCouponUsed,
     deleteCoupon,
     restoreCoupon,

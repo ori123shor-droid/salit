@@ -410,6 +410,61 @@
     container.innerHTML = html;
   }
 
+  function renderCouponPreviewList(drafts) {
+    const header = document.getElementById('couponPreviewHeader');
+    const listEl = document.getElementById('couponPreviewList');
+    const saveBtn = document.getElementById('saveCouponBtn');
+    if (!listEl) return;
+
+    const count = drafts.length;
+    header.textContent =
+      count === 1
+        ? '✅ זוהה קופון אחד (אפשר לערוך לפני שמירה):'
+        : `✅ זוהו ${count} קופונים נפרדים (אפשר לערוך לפני שמירה):`;
+    saveBtn.textContent =
+      count === 1
+        ? 'שמור קופון לרשימה המשותפת'
+        : `שמור ${count} קופונים לרשימה המשותפת`;
+    saveBtn.disabled = count === 0;
+
+    listEl.innerHTML = drafts
+      .map(
+        (d, idx) => `
+          <div class="coupon-preview-item" data-draft-idx="${idx}">
+            <div class="coupon-preview-item-head">
+              <span>🎟️ קופון ${count > 1 ? `#${idx + 1}` : ''}</span>
+              ${count > 1 ? `<button type="button" class="link-btn danger-text" data-remove-draft="${idx}">הסר ✕</button>` : ''}
+            </div>
+            <div class="form-row">
+              <div class="form-group compact flex-1">
+                <label>חנות / רשת</label>
+                <input type="text" data-draft-field="store" value="${esc(d.store)}" placeholder="קרפור, שופרסל..." />
+              </div>
+              <div class="form-group compact flex-1">
+                <label>תוקף</label>
+                <input type="text" dir="ltr" data-draft-field="expiry" value="${esc(d.expiry)}" placeholder="12/31" />
+              </div>
+            </div>
+            <div class="form-group compact">
+              <label>ההטבה / שווי</label>
+              <input type="text" data-draft-field="summary" value="${esc(d.summary)}" placeholder="תו קנייה בשווי 240 ₪" />
+            </div>
+            <div class="form-row">
+              <div class="form-group compact flex-1">
+                <label>קוד קופון</label>
+                <input type="text" dir="ltr" data-draft-field="code" value="${esc(d.code)}" placeholder="9376-7601-..." />
+              </div>
+              <div class="form-group compact" style="width: 110px;">
+                <label>CVV</label>
+                <input type="text" dir="ltr" data-draft-field="cvv" value="${esc(d.cvv || '')}" placeholder="200" />
+              </div>
+            </div>
+          </div>
+        `
+      )
+      .join('');
+  }
+
   function renderCouponCard(c) {
     const exp = Salit.coupons.getExpiryStatus(c.expiry);
     const isExpired = exp.state === 'expired' && !c.used;
@@ -426,6 +481,12 @@
           <div class="coupon-code-bar">
             <span class="coupon-code-val">${esc(c.code)}</span>
             <button type="button" class="copy-code-btn" data-copy-coupon-code="${esc(c.code)}">העתק קוד</button>
+          </div>
+        ` : ''}
+        ${c.cvv ? `
+          <div class="coupon-meta-strip">
+            <button type="button" class="coupon-cvv-pill" data-copy-coupon-code="${esc(c.cvv)}" title="לחץ להעתקת CVV">CVV: ${esc(c.cvv)}</button>
+            ${c.expiry ? `<span class="coupon-expiry-pill">תוקף כרטיס: ${esc(c.expiry)}</span>` : ''}
           </div>
         ` : ''}
         <div class="coupon-card-footer">
@@ -603,6 +664,7 @@
     renderActiveList,
     renderFrequentView,
     renderCouponsView,
+    renderCouponPreviewList,
     renderParsePreview,
     renderCategoryGrid,
     renderEmojiPicker,

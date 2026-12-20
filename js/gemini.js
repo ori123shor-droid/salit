@@ -135,14 +135,16 @@ ${recipeText}
     });
   }
 
-  async function parseCouponAI(rawText) {
-    const prompt = `אתה עוזר חכם לסינון הודעות קופונים והטבות בישראל בעברית.
-קבלת הודעת SMS או וואטסאפ עם קופון. סנן החוצה ברכות, משפטי הסרה ("להסרה השב הסר"), תקנונים ורעש, והחזר אובייקט JSON בלבד עם השדות:
-- "store": שם החנות או הרשת בעברית (למשל "שופרסל", "רמי לוי", "סופר-פארם") או "קופון כללי"
-- "summary": תיאור קצר ונקי של ההטבה בלבד (למשל "25 ₪ הנחה בקנייה מעל 200 ₪")
-- "code": קוד הקופון / הברקוד למימוש אם קיים, אחרת ""
-- "expiry": תאריך תוקף בפורמט DD/MM/YYYY אם קיים, אחרת ""
-- "link": קישור למימוש הקופון (לא קישור הסרה!) אם קיים, אחרת ""
+  async function parseCouponsAI(rawText) {
+    const prompt = `אתה עוזר חכם לסינון הודעות קופונים ותווי קנייה בישראל בעברית.
+קבלת הודעת SMS, מייל או וואטסאפ שיכולה להכיל קופון אחד או מספר קופונים נפרדים (למשל 3 תווים של לאומי בונוס).
+סנן החוצה ברכות, משפטי הסרה, אופן מימוש ותקנונים, והחזר מערך JSON בלבד שבו כל איבר הוא קופון נפרד עם השדות:
+- "store": שם החנות או הרשת בעברית (למשל "קרפור" במקום Carrefour, "שופרסל", "סופר-פארם") או "קופון כללי"
+- "summary": תיאור קצר ונקי של ההטבה או השווי בלבד (למשל "תו קנייה בשווי 240 ₪" או "25 ₪ הנחה בקנייה מעל 200 ₪")
+- "code": קוד הקופון / מספר התו למימוש אם קיים, אחרת ""
+- "cvv": קוד אימות (CVV) אם קיים, אחרת ""
+- "expiry": תוקף הכרטיס/קופון (כמו "12/31" או "31/12/2026") אם קיים, אחרת ""
+- "link": קישור למימוש (לא קישור הסרה!) אם קיים, אחרת ""
 
 ההודעה:
 """
@@ -150,16 +152,20 @@ ${rawText}
 """`;
 
     const parsed = await callGeminiJSON(prompt);
-    const obj = Array.isArray(parsed) ? parsed[0] : parsed;
-    if (!obj || typeof obj !== 'object') throw new Error('GEMINI_BAD_COUPON');
-    return {
-      store: String(obj.store || 'קופון כללי').trim(),
-      summary: String(obj.summary || 'קופון שמור').trim(),
-      code: String(obj.code || '').trim(),
-      expiry: String(obj.expiry || '').trim(),
-      link: String(obj.link || '').trim(),
-      rawText: String(rawText || '').trim()
-    };
+    const arr = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.coupons) ? parsed.coupons : [parsed];
+    const clean = arr
+      .filter((obj) => obj && typeof obj === 'object')
+      .map((obj) => ({
+        store: String(obj.store || 'קופון כללי').trim(),
+        summary: String(obj.summary || 'קופון שמור').trim(),
+        code: String(obj.code || '').trim(),
+        cvv: String(obj.cvv || '').trim(),
+        expiry: String(obj.expiry || '').trim(),
+        link: String(obj.link || '').trim(),
+        rawText: String(rawText || '').trim()
+      }));
+    if (!clean.length) throw new Error('GEMINI_BAD_COUPON');
+    return clean;
   }
 
   Salit.gemini = {
@@ -168,6 +174,6 @@ ${rawText}
     isEnabled,
     parseFreeTextAI,
     extractRecipeAI,
-    parseCouponAI
+    parseCouponsAI
   };
 })(window);
