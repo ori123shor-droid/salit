@@ -1,4 +1,4 @@
-const CACHE_NAME = 'salit-pwa-v1';
+const CACHE_NAME = 'salit-pwa-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -8,6 +8,7 @@ const ASSETS = [
   './js/categories.js',
   './js/parser.js',
   './js/recipe.js',
+  './js/coupons.js',
   './js/gemini.js',
   './js/voice.js',
   './js/store.js',
