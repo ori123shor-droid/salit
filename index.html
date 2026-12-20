@@ -105,43 +105,20 @@
       <section id="couponsView" class="view-panel hidden">
         <div class="coupon-composer card-block">
           <div class="label-row">
-            <h3>🎟️ הוספת קופון מהודעת טקסט</h3>
+            <h3>🎟️ הוספת קופונים מהודעת טקסט</h3>
             <button id="fillSampleCouponBtn" class="link-btn" type="button">נסה הודעה לדוגמה</button>
           </div>
-          <p class="muted-text">הדביקו הודעת SMS או וואטסאפ מלאה — האפליקציה תסנן החוצה את הפרסומות וה"להסרה" ותשמור רק את ההטבה, הקוד והתוקף.</p>
-          <textarea id="couponRawInput" rows="4" placeholder="הדביקו כאן את הודעת הקופון..."></textarea>
-          <button id="filterCouponBtn" class="primary-btn full-width" type="button">✨ סנן הודעה והצג קופון</button>
+          <p class="muted-text">הדביקו הודעת SMS, מייל או וואטסאפ (גם עם כמה קופונים יחד!) — המערכת תפצל ותסנן רק את החנות, השווי, הקוד, התוקף וה-CVV.</p>
+          <textarea id="couponRawInput" rows="5" placeholder="הדביקו כאן הודעת קופון אחד או כמה קופונים..."></textarea>
+          <button id="filterCouponBtn" class="primary-btn full-width" type="button">✨ סנן הודעה והצג קופונים</button>
 
-          <!-- Filtered Editable Preview -->
+          <!-- Filtered Editable Multi-Coupon Preview -->
           <div id="couponPreviewBox" class="coupon-preview-box hidden">
-            <div class="preview-box-title">✅ החלק הרלוונטי שסונן (אפשר לערוך לפני שמירה):</div>
-            <div class="form-row">
-              <div class="form-group flex-1">
-                <label for="couponPreviewStore">חנות / רשת</label>
-                <input id="couponPreviewStore" type="text" placeholder="שופרסל, רמי לוי..." />
-              </div>
-              <div class="form-group flex-1">
-                <label for="couponPreviewExpiry">תוקף</label>
-                <input id="couponPreviewExpiry" type="text" dir="ltr" placeholder="31/12/2026" />
-              </div>
-            </div>
-            <div class="form-group">
-              <label for="couponPreviewSummary">ההטבה</label>
-              <input id="couponPreviewSummary" type="text" placeholder="25 ₪ הנחה בקנייה מעל 200 ₪" />
-            </div>
-            <div class="form-row">
-              <div class="form-group flex-1">
-                <label for="couponPreviewCode">קוד קופון</label>
-                <input id="couponPreviewCode" type="text" dir="ltr" placeholder="SHUF-2598" />
-              </div>
-              <div class="form-group flex-1">
-                <label for="couponPreviewLink">קישור (אופציונלי)</label>
-                <input id="couponPreviewLink" type="url" dir="ltr" placeholder="https://..." />
-              </div>
-            </div>
+            <div class="preview-box-title" id="couponPreviewHeader">✅ זוהו קופונים (אפשר לערוך לפני שמירה):</div>
+            <div id="couponPreviewList" class="coupon-preview-list"></div>
             <div class="sheet-actions">
               <button id="cancelCouponPreviewBtn" class="secondary-btn" type="button">ביטול</button>
-              <button id="saveCouponBtn" class="primary-btn flex-1" type="button">שמור קופון לרשימה המשותפת</button>
+              <button id="saveCouponBtn" class="primary-btn flex-1" type="button">שמור קופונים לרשימה המשותפת</button>
             </div>
           </div>
         </div>
@@ -175,7 +152,7 @@
           <textarea
             id="smartInput"
             rows="1"
-            placeholder="הוסף פריטים: 2 חלב, קוטג', 3 עגבניות..."
+            placeholder="כתבו מוצרים (אנטר לשורה חדשה) ולחצו + להוספה..."
             aria-label="הוספת פריטים לרשימה"
           ></textarea>
           <span id="aiModeBadge" class="ai-badge hidden" title="מופעל עם Gemini AI">✨ AI</span>
