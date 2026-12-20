@@ -355,7 +355,7 @@ a:hover {
 
 .view-tabs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 4px;
 }
 
@@ -363,16 +363,17 @@ a:hover {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 10px 8px;
+  gap: 5px;
+  padding: 10px 4px;
   border: none;
   border-bottom: 2.5px solid transparent;
   background: transparent;
   color: var(--text-secondary);
-  font-size: 0.92rem;
+  font-size: 0.87rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
+  white-space: nowrap;
 }
 
 .view-tab.active {
@@ -568,6 +569,101 @@ a:hover {
 
 .item-row.checked {
   opacity: 0.58;
+}
+
+.item-row.missing {
+  background: color-mix(in srgb, var(--accent-soft) 55%, transparent);
+}
+
+.item-row.missing .item-name {
+  color: var(--text-secondary);
+}
+
+.missing-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 7px;
+  border-radius: var(--radius-full);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.missing-toggle-btn {
+  height: 28px;
+  padding: 0 9px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.missing-toggle-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent-text);
+  background: var(--accent-soft);
+}
+
+.missing-toggle-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.category-card.missing-card {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+}
+
+.restore-missing-btn {
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  border-radius: var(--radius-full);
+  padding: 3px 10px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.restore-missing-btn:hover {
+  filter: brightness(0.95);
+}
+
+.status-segmented {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.seg-btn {
+  padding: 9px 6px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.seg-btn.active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.seg-btn.missing-seg.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
 }
 
 .item-check {
@@ -852,6 +948,178 @@ a:hover {
   font-size: 0.72rem;
   color: var(--text-muted);
   font-weight: 500;
+}
+
+/* ==========================================================================
+   Coupons View
+   ========================================================================== */
+
+.coupon-composer {
+  margin-bottom: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.coupon-composer textarea {
+  width: 100%;
+  padding: 10px 13px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  font-size: 0.92rem;
+  outline: none;
+  resize: vertical;
+}
+
+.coupon-composer textarea:focus {
+  border-color: var(--primary);
+}
+
+.coupon-preview-box {
+  margin-top: 6px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--primary-soft);
+  border: 1.5px dashed var(--primary-soft-border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.preview-box-title {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.coupons-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.coupon-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-inline-start: 4px solid var(--primary);
+  border-radius: var(--radius-lg);
+  padding: 14px 15px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: opacity 0.2s;
+}
+
+.coupon-card.used {
+  opacity: 0.6;
+  border-inline-start-color: var(--text-muted);
+}
+
+.coupon-card.expired {
+  border-inline-start-color: var(--danger);
+}
+
+.coupon-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.coupon-store-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.coupon-expiry-pill {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+.coupon-expiry-pill.soon {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.coupon-expiry-pill.expired {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.coupon-summary {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.4;
+}
+
+.coupon-card.used .coupon-summary {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.coupon-code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  border: 1.5px dashed var(--border-strong);
+}
+
+.coupon-code-val {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--text);
+  direction: ltr;
+}
+
+.copy-code-btn {
+  border: none;
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+
+.copy-code-btn:hover {
+  background: var(--primary-hover);
+}
+
+.coupon-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
+.coupon-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 /* ==========================================================================
