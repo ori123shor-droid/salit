@@ -57,6 +57,7 @@
         { id: pharmaId, name: 'פארם', icon: '💊', createdAt: Date.now() + 1 }
       ],
       items: [],
+      coupons: [],
       history: {},
       categoryOverrides: {},
       members
@@ -538,6 +539,7 @@
           note: p.note || '',
           category: p.category || Salit.categories.categorize(p.name, data.categoryOverrides),
           checked: false,
+          missing: false,
           addedBy: currentUser.name || 'אני',
           addedByColor: currentUser.color,
           createdAt: Date.now(),
@@ -559,9 +561,88 @@
     const item = data.items.find((i) => i.id === itemId);
     if (!item) return null;
     item.checked = !item.checked;
+    if (item.checked) {
+      item.missing = false;
+    }
     item.updatedAt = Date.now();
     commit();
     return item;
+  }
+
+  function toggleMissing(itemId) {
+    const item = data.items.find((i) => i.id === itemId);
+    if (!item) return null;
+    item.missing = !item.missing;
+    if (item.missing) {
+      item.checked = false;
+    }
+    item.updatedAt = Date.now();
+    commit();
+    return item;
+  }
+
+  function restoreMissingItems(listId) {
+    const target = listId || activeListId;
+    let count = 0;
+    data.items.forEach((i) => {
+      if (i.listId === target && i.missing) {
+        i.missing = false;
+        i.updatedAt = Date.now();
+        count++;
+      }
+    });
+    if (count > 0) commit();
+    return count;
+  }
+
+  // Coupons actions
+  function addCoupon(couponObj) {
+    data.coupons = data.coupons || [];
+    const coupon = {
+      id: uid('cpn'),
+      store: String(couponObj.store || 'קופון כללי').trim(),
+      summary: String(couponObj.summary || 'קופון שמור').trim(),
+      code: String(couponObj.code || '').trim(),
+      expiry: String(couponObj.expiry || '').trim(),
+      link: String(couponObj.link || '').trim(),
+      rawText: String(couponObj.rawText || '').trim(),
+      used: false,
+      addedBy: currentUser.name || 'אני',
+      addedByColor: currentUser.color,
+      createdAt: Date.now(),
+      updatedAt: Date.now()
+    };
+    data.coupons.unshift(coupon);
+    commit();
+    return coupon;
+  }
+
+  function toggleCouponUsed(couponId) {
+    data.coupons = data.coupons || [];
+    const c = data.coupons.find((x) => x.id === couponId);
+    if (!c) return null;
+    c.used = !c.used;
+    c.updatedAt = Date.now();
+    commit();
+    return c;
+  }
+
+  function deleteCoupon(couponId) {
+    data.coupons = data.coupons || [];
+    const idx = data.coupons.findIndex((x) => x.id === couponId);
+    if (idx === -1) return null;
+    const [removed] = data.coupons.splice(idx, 1);
+    commit();
+    return removed;
+  }
+
+  function restoreCoupon(couponObj) {
+    if (!couponObj) return;
+    data.coupons = data.coupons || [];
+    if (!data.coupons.some((x) => x.id === couponObj.id)) {
+      data.coupons.unshift(couponObj);
+      commit();
+    }
   }
 
   function updateItem(itemId, updates) {
@@ -639,10 +720,16 @@
     deleteList,
     addItems,
     toggleItem,
+    toggleMissing,
+    restoreMissingItems,
     updateItem,
     deleteItem,
     restoreItems,
     clearCheckedItems,
+    addCoupon,
+    toggleCouponUsed,
+    deleteCoupon,
+    restoreCoupon,
     loadDemoData,
     exportJson,
     connectFirebase,

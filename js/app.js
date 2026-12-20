@@ -4,13 +4,15 @@
   const THEME_KEY = 'salit_theme_v1';
 
   const uiState = {
-    activeView: 'list', // 'list' | 'frequent'
+    activeView: 'list', // 'list' | 'frequent' | 'coupons'
     groupByCategory: true,
     hideChecked: false,
     frequentQuery: '',
     editSelectedCategory: 'other',
+    editSelectedStatus: 'active', // 'active' | 'checked' | 'missing'
     listSelectedEmoji: '🛒',
     recipeExtracted: [],
+    pendingCouponRaw: '',
     deferredInstallPrompt: null
   };
 
@@ -60,6 +62,7 @@
     Salit.ui.renderSyncStatus(snapshot);
     Salit.ui.renderListsBar(snapshot);
     Salit.ui.renderActiveList(snapshot, uiState);
+    Salit.ui.renderCouponsView(snapshot);
     if (uiState.activeView === 'frequent') {
       Salit.ui.renderFrequentView(snapshot, uiState.frequentQuery);
     }
@@ -121,20 +124,42 @@
     uiState.activeView = viewName;
     const listView = document.getElementById('listView');
     const freqView = document.getElementById('frequentView');
+    const couponsView = document.getElementById('couponsView');
     const tabList = document.getElementById('tabListBtn');
     const tabFreq = document.getElementById('tabFrequentBtn');
+    const tabCoupons = document.getElementById('tabCouponsBtn');
+    const inputDock = document.getElementById('inputDock');
 
     const isList = viewName === 'list';
-    listView.classList.toggle('hidden', !isList);
-    freqView.classList.toggle('hidden', isList);
-    tabList.classList.toggle('active', isList);
-    tabFreq.classList.toggle('active', !isList);
-    tabList.setAttribute('aria-selected', String(isList));
-    tabFreq.setAttribute('aria-selected', String(!isList));
+    const isFreq = viewName === 'frequent';
+    const isCoupons = viewName === 'coupons';
 
-    if (!isList) {
+    listView.classList.toggle('hidden', !isList);
+    freqView.classList.toggle('hidden', !isFreq);
+    couponsView.classList.toggle('hidden', !isCoupons);
+
+    tabList.classList.toggle('active', isList);
+    tabFreq.classList.toggle('active', isFreq);
+    tabCoupons.classList.toggle('active', isCoupons);
+
+    tabList.setAttribute('aria-selected', String(isList));
+    tabFreq.setAttribute('aria-selected', String(isFreq));
+    tabCoupons.setAttribute('aria-selected', String(isCoupons));
+
+    // Hide chat shopping input dock on coupons tab for cleaner mobile space
+    if (inputDock) inputDock.classList.toggle('hidden', isCoupons);
+
+    if (isFreq) {
       Salit.ui.renderFrequentView(Salit.store.getSnapshot(), uiState.frequentQuery);
+    } else if (isCoupons) {
+      Salit.ui.renderCouponsView(Salit.store.getSnapshot());
     }
+  }
+
+  function updateEditStatusButtons() {
+    document.querySelectorAll('#editItemStatusGroup [data-item-status]').forEach((btn) => {
+      btn.classList.toggle('active', btn.getAttribute('data-item-status') === uiState.editSelectedStatus);
+    });
   }
 
   function openEditItemModal(itemId) {
@@ -148,6 +173,8 @@
     document.getElementById('editItemUnit').value = item.unit || '';
     document.getElementById('editItemNote').value = item.note || '';
     uiState.editSelectedCategory = item.category || 'other';
+    uiState.editSelectedStatus = item.checked ? 'checked' : item.missing ? 'missing' : 'active';
+    updateEditStatusButtons();
     Salit.ui.renderCategoryGrid(uiState.editSelectedCategory);
     Salit.ui.openModal('editItemModal');
   }
@@ -180,6 +207,7 @@
     // View tabs
     document.getElementById('tabListBtn').addEventListener('click', () => switchView('list'));
     document.getElementById('tabFrequentBtn').addEventListener('click', () => switchView('frequent'));
+    document.getElementById('tabCouponsBtn').addEventListener('click', () => switchView('coupons'));
 
     // Lists bar (delegation)
     document.getElementById('listsBar').addEventListener('click', (e) => {
@@ -223,6 +251,15 @@
 
     // Items container (delegation)
     document.getElementById('itemsContainer').addEventListener('click', (e) => {
+      const restoreMissingBtn = e.target.closest('[data-restore-missing]');
+      if (restoreMissingBtn) {
+        e.stopPropagation();
+        const count = Salit.store.restoreMissingItems();
+        if (count === 1) Salit.ui.showToast('מוצר חסר אחד הוחזר לרשימה 🛒');
+        else if (count > 1) Salit.ui.showToast(`הוחזרו ${count} מוצרים חסרים לרשימה 🛒`);
+        return;
+      }
+
       const catHeader = e.target.closest('[data-toggle-cat]');
       if (catHeader) {
         Salit.ui.toggleCategoryCollapse(catHeader.getAttribute('data-toggle-cat'));
@@ -233,6 +270,15 @@
       const checkBtn = e.target.closest('[data-toggle-item]');
       if (checkBtn) {
         Salit.store.toggleItem(checkBtn.getAttribute('data-toggle-item'));
+        return;
+      }
+
+      const missingBtn = e.target.closest('[data-toggle-missing]');
+      if (missingBtn) {
+        const updated = Salit.store.toggleMissing(missingBtn.getAttribute('data-toggle-missing'));
+        if (updated) {
+          Salit.ui.showToast(updated.missing ? `סומן כחסר בסופר: ${updated.name} ⚠️` : `הוחזר לרשימה: ${updated.name}`);
+        }
         return;
       }
 
@@ -374,7 +420,115 @@
       if (e.key === 'Enter') document.getElementById('welcomeSaveBtn').click();
     });
 
+    // Coupons tab events
+    document.getElementById('fillSampleCouponBtn').addEventListener('click', () => {
+      document.getElementById('couponRawInput').value = Salit.coupons.SAMPLE_COUPON_SMS;
+    });
+
+    document.getElementById('filterCouponBtn').addEventListener('click', async () => {
+      const raw = document.getElementById('couponRawInput').value.trim();
+      if (!raw) {
+        Salit.ui.showToast('הדביקו קודם הודעת טקסט של קופון');
+        return;
+      }
+      const btn = document.getElementById('filterCouponBtn');
+      btn.disabled = true;
+      btn.textContent = 'מסנן הודעה...';
+
+      let parsed = null;
+      try {
+        if (Salit.gemini.isEnabled()) {
+          try {
+            parsed = await Salit.gemini.parseCouponAI(raw);
+          } catch {
+            parsed = Salit.coupons.parseCouponLocal(raw);
+          }
+        } else {
+          parsed = Salit.coupons.parseCouponLocal(raw);
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✨ סנן הודעה והצג קופון';
+      }
+
+      if (!parsed) return;
+      uiState.pendingCouponRaw = raw;
+      document.getElementById('couponPreviewStore').value = parsed.store || '';
+      document.getElementById('couponPreviewSummary').value = parsed.summary || '';
+      document.getElementById('couponPreviewCode').value = parsed.code || '';
+      document.getElementById('couponPreviewExpiry').value = parsed.expiry || '';
+      document.getElementById('couponPreviewLink').value = parsed.link || '';
+      document.getElementById('couponPreviewBox').classList.remove('hidden');
+    });
+
+    document.getElementById('cancelCouponPreviewBtn').addEventListener('click', () => {
+      document.getElementById('couponPreviewBox').classList.add('hidden');
+    });
+
+    document.getElementById('saveCouponBtn').addEventListener('click', () => {
+      const store = document.getElementById('couponPreviewStore').value.trim() || 'קופון כללי';
+      const summary = document.getElementById('couponPreviewSummary').value.trim();
+      const code = document.getElementById('couponPreviewCode').value.trim();
+      const expiry = document.getElementById('couponPreviewExpiry').value.trim();
+      const link = document.getElementById('couponPreviewLink').value.trim();
+      if (!summary && !code) {
+        Salit.ui.showToast('נא להזין לפחות תיאור הטבה או קוד קופון');
+        return;
+      }
+      Salit.store.addCoupon({
+        store,
+        summary: summary || `קופון ל-${store}`,
+        code,
+        expiry,
+        link,
+        rawText: uiState.pendingCouponRaw
+      });
+      document.getElementById('couponRawInput').value = '';
+      document.getElementById('couponPreviewBox').classList.add('hidden');
+      uiState.pendingCouponRaw = '';
+      Salit.ui.showToast(`הקופון של ${store} נשמר ושותף עם הבית 🎟️`);
+    });
+
+    document.getElementById('couponsContainer').addEventListener('click', async (e) => {
+      const copyBtn = e.target.closest('[data-copy-coupon-code]');
+      if (copyBtn) {
+        const code = copyBtn.getAttribute('data-copy-coupon-code');
+        try {
+          await navigator.clipboard.writeText(code);
+          Salit.ui.showToast(`קוד הקופון הועתק: ${code} 📋`);
+        } catch {
+          prompt('העתיקו את קוד הקופון:', code);
+        }
+        return;
+      }
+
+      const usedBtn = e.target.closest('[data-toggle-coupon-used]');
+      if (usedBtn) {
+        const updated = Salit.store.toggleCouponUsed(usedBtn.getAttribute('data-toggle-coupon-used'));
+        if (updated) {
+          Salit.ui.showToast(updated.used ? 'הקופון סומן כמומש ✓' : 'הקופון הוחזר לפעילים');
+        }
+        return;
+      }
+
+      const delBtn = e.target.closest('[data-delete-coupon]');
+      if (delBtn) {
+        const removed = Salit.store.deleteCoupon(delBtn.getAttribute('data-delete-coupon'));
+        if (removed) {
+          Salit.ui.showToast(`נמחק קופון: ${removed.store}`, 'בטל', () => {
+            Salit.store.restoreCoupon(removed);
+          });
+        }
+      }
+    });
+
     // Edit Item Modal events
+    document.getElementById('editItemStatusGroup').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-item-status]');
+      if (!btn) return;
+      uiState.editSelectedStatus = btn.getAttribute('data-item-status');
+      updateEditStatusButtons();
+    });
     document.getElementById('qtyMinusBtn').addEventListener('click', () => {
       const inp = document.getElementById('editItemQty');
       const v = Math.max(0.5, (parseFloat(inp.value) || 1) - (parseFloat(inp.value) <= 1 ? 0.5 : 1));
@@ -405,7 +559,9 @@
         quantity: qty,
         unit,
         note,
-        category: uiState.editSelectedCategory
+        category: uiState.editSelectedCategory,
+        checked: uiState.editSelectedStatus === 'checked',
+        missing: uiState.editSelectedStatus === 'missing'
       });
       Salit.ui.closeAllModals();
       Salit.ui.showToast('הפריט עודכן ✓');

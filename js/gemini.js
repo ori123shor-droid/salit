@@ -135,11 +135,39 @@ ${recipeText}
     });
   }
 
+  async function parseCouponAI(rawText) {
+    const prompt = `אתה עוזר חכם לסינון הודעות קופונים והטבות בישראל בעברית.
+קבלת הודעת SMS או וואטסאפ עם קופון. סנן החוצה ברכות, משפטי הסרה ("להסרה השב הסר"), תקנונים ורעש, והחזר אובייקט JSON בלבד עם השדות:
+- "store": שם החנות או הרשת בעברית (למשל "שופרסל", "רמי לוי", "סופר-פארם") או "קופון כללי"
+- "summary": תיאור קצר ונקי של ההטבה בלבד (למשל "25 ₪ הנחה בקנייה מעל 200 ₪")
+- "code": קוד הקופון / הברקוד למימוש אם קיים, אחרת ""
+- "expiry": תאריך תוקף בפורמט DD/MM/YYYY אם קיים, אחרת ""
+- "link": קישור למימוש הקופון (לא קישור הסרה!) אם קיים, אחרת ""
+
+ההודעה:
+"""
+${rawText}
+"""`;
+
+    const parsed = await callGeminiJSON(prompt);
+    const obj = Array.isArray(parsed) ? parsed[0] : parsed;
+    if (!obj || typeof obj !== 'object') throw new Error('GEMINI_BAD_COUPON');
+    return {
+      store: String(obj.store || 'קופון כללי').trim(),
+      summary: String(obj.summary || 'קופון שמור').trim(),
+      code: String(obj.code || '').trim(),
+      expiry: String(obj.expiry || '').trim(),
+      link: String(obj.link || '').trim(),
+      rawText: String(rawText || '').trim()
+    };
+  }
+
   Salit.gemini = {
     getApiKey,
     setApiKey,
     isEnabled,
     parseFreeTextAI,
-    extractRecipeAI
+    extractRecipeAI,
+    parseCouponAI
   };
 })(window);

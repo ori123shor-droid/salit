@@ -94,7 +94,7 @@
     const { data, activeListId } = snapshot;
     const html = data.lists
       .map((list) => {
-        const remaining = data.items.filter((i) => i.listId === list.id && !i.checked).length;
+        const remaining = data.items.filter((i) => i.listId === list.id && !i.checked && !i.missing).length;
         const isActive = list.id === activeListId;
         return `
           <button
@@ -123,7 +123,7 @@
     const hasSubLine = Boolean(item.note || (showAuthor && item.addedBy));
 
     return `
-      <div class="item-row ${item.checked ? 'checked' : ''}" data-item-id="${esc(item.id)}">
+      <div class="item-row ${item.checked ? 'checked' : ''} ${item.missing ? 'missing' : ''}" data-item-id="${esc(item.id)}">
         <button
           type="button"
           class="item-check"
@@ -137,6 +137,7 @@
           <div class="item-main-line">
             <span class="item-name">${esc(item.name)}</span>
             ${qtyLabel ? `<span class="item-qty-badge">${esc(qtyLabel)}</span>` : ''}
+            ${item.missing ? `<span class="missing-badge">⚠️ חסר</span>` : ''}
           </div>
           ${hasSubLine ? `
             <div class="item-sub-line">
@@ -151,6 +152,15 @@
           ` : ''}
         </div>
         <div class="item-actions">
+          <button
+            type="button"
+            class="missing-toggle-btn ${item.missing ? 'active' : ''}"
+            data-toggle-missing="${esc(item.id)}"
+            title="${item.missing ? 'הסר סימון חסר' : 'סמן כחסר בסופר'}"
+            aria-pressed="${Boolean(item.missing)}"
+          >
+            ${item.missing ? 'חסר ✕' : 'חסר'}
+          </button>
           <button type="button" class="mini-icon-btn delete" data-delete-item="${esc(item.id)}" title="מחק פריט" aria-label="מחק פריט">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
           </button>
@@ -169,7 +179,8 @@
     const items = snapshot.data.items.filter((i) => i.listId === snapshot.activeListId);
     const total = items.length;
     const checkedItems = items.filter((i) => i.checked);
-    const uncheckedItems = items.filter((i) => !i.checked);
+    const missingItems = items.filter((i) => !i.checked && i.missing);
+    const uncheckedItems = items.filter((i) => !i.checked && !i.missing);
 
     remainingBadge.textContent = String(uncheckedItems.length);
 
@@ -193,10 +204,13 @@
     }
 
     const pct = Math.round((checkedItems.length / total) * 100);
-    if (uncheckedItems.length === 0) {
+    const missingSuffix = missingItems.length > 0 ? ` • חסר: ${missingItems.length}` : '';
+    if (uncheckedItems.length === 0 && missingItems.length === 0) {
       progressText.textContent = `🎉 כל ${total} הפריטים בעגלה!`;
+    } else if (uncheckedItems.length === 0 && missingItems.length > 0) {
+      progressText.textContent = `בעגלה: ${checkedItems.length} מתוך ${total}${missingSuffix}`;
     } else {
-      progressText.textContent = `בעגלה: ${checkedItems.length} מתוך ${total} (נשארו ${uncheckedItems.length})`;
+      progressText.textContent = `בעגלה: ${checkedItems.length} מתוך ${total} (נשארו ${uncheckedItems.length})${missingSuffix}`;
     }
     progressFill.style.width = `${pct}%`;
     clearCheckedBtn.classList.toggle('hidden', checkedItems.length === 0);
@@ -204,7 +218,7 @@
     const memberCount = Object.keys(snapshot.data.members || {}).length;
     const showAuthor = memberCount > 0;
 
-    const visibleItems = uiState.hideChecked ? uncheckedItems : items;
+    const visibleItems = uiState.hideChecked ? [...uncheckedItems, ...missingItems] : items;
     if (visibleItems.length === 0) {
       container.innerHTML = `
         <div class="empty-state">
@@ -216,23 +230,44 @@
       return;
     }
 
+    const renderMissingCard = () => {
+      if (missingItems.length === 0) return '';
+      const isMissingCollapsed = collapsedCategories.has('__missing__');
+      return `
+        <section class="category-card missing-card ${isMissingCollapsed ? 'collapsed' : ''}" data-category-card="__missing__">
+          <div class="category-header" data-toggle-cat="__missing__" role="button" tabindex="0">
+            <span class="category-title">
+              <span class="category-emoji">⚠️</span>
+              <span>חסר בסופר</span>
+            </span>
+            <span class="category-meta">
+              <button type="button" class="restore-missing-btn" data-restore-missing="1">החזר לרשימה</button>
+              <span>${missingItems.length}</span>
+              <span class="category-chevron">▾</span>
+            </span>
+          </div>
+          <div class="category-items">
+            ${missingItems.map((it) => renderItemRow(it, showAuthor)).join('')}
+          </div>
+        </section>
+      `;
+    };
+
     if (!uiState.groupByCategory) {
-      // Flat list: unchecked first, then checked
-      const flatUnchecked = visibleItems.filter((i) => !i.checked);
-      const flatChecked = visibleItems.filter((i) => i.checked);
       let html = '';
-      if (flatUnchecked.length) {
-        html += `<div class="category-card"><div class="category-items">${flatUnchecked.map((it) => renderItemRow(it, showAuthor)).join('')}</div></div>`;
+      if (uncheckedItems.length) {
+        html += `<div class="category-card"><div class="category-items">${uncheckedItems.map((it) => renderItemRow(it, showAuthor)).join('')}</div></div>`;
       }
-      if (flatChecked.length) {
-        html += `<div class="checked-divider"><span>בעגלה (${flatChecked.length})</span></div>`;
-        html += `<div class="category-card"><div class="category-items">${flatChecked.map((it) => renderItemRow(it, showAuthor)).join('')}</div></div>`;
+      html += renderMissingCard();
+      if (!uiState.hideChecked && checkedItems.length) {
+        html += `<div class="checked-divider"><span>בעגלה (${checkedItems.length})</span></div>`;
+        html += `<div class="category-card"><div class="category-items">${checkedItems.map((it) => renderItemRow(it, showAuthor)).join('')}</div></div>`;
       }
       container.innerHTML = html;
       return;
     }
 
-    // Group by supermarket department (unchecked inside departments, checked at bottom of each department or separate checked card)
+    // Group active unchecked items by supermarket department
     const groups = new Map();
     uncheckedItems.forEach((item) => {
       const catId = item.category || 'other';
@@ -263,6 +298,8 @@
         </section>
       `;
     });
+
+    html += renderMissingCard();
 
     if (!uiState.hideChecked && checkedItems.length > 0) {
       const isCheckedCollapsed = collapsedCategories.has('__checked__');
@@ -370,6 +407,79 @@
       `;
     }
 
+    container.innerHTML = html;
+  }
+
+  function renderCouponCard(c) {
+    const exp = Salit.coupons.getExpiryStatus(c.expiry);
+    const isExpired = exp.state === 'expired' && !c.used;
+    const safeLink = /^https?:\/\//i.test(c.link || '') ? c.link : '';
+
+    return `
+      <article class="coupon-card ${c.used ? 'used' : ''} ${isExpired ? 'expired' : ''}">
+        <div class="coupon-card-top">
+          <span class="coupon-store-pill">🏪 ${esc(c.store)}</span>
+          ${exp.label ? `<span class="coupon-expiry-pill ${exp.state === 'soon' ? 'soon' : exp.state === 'expired' ? 'expired' : ''}">📅 ${esc(exp.label)}</span>` : ''}
+        </div>
+        <div class="coupon-summary">${esc(c.summary)}</div>
+        ${c.code ? `
+          <div class="coupon-code-bar">
+            <span class="coupon-code-val">${esc(c.code)}</span>
+            <button type="button" class="copy-code-btn" data-copy-coupon-code="${esc(c.code)}">העתק קוד</button>
+          </div>
+        ` : ''}
+        <div class="coupon-card-footer">
+          <span class="item-author">
+            <span class="author-dot" style="background:${esc(c.addedByColor || '#0F9D68')}"></span>
+            ${esc(c.addedBy || 'אני')}
+          </span>
+          <div class="coupon-footer-actions">
+            ${safeLink ? `<a class="chip-btn" href="${esc(safeLink)}" target="_blank" rel="noopener">פתח קישור 🔗</a>` : ''}
+            <button type="button" class="chip-btn ${c.used ? 'active' : ''}" data-toggle-coupon-used="${esc(c.id)}">
+              ${c.used ? 'החזר לפעיל' : 'סמן כמומש ✓'}
+            </button>
+            <button type="button" class="mini-icon-btn delete" data-delete-coupon="${esc(c.id)}" title="מחק קופון" aria-label="מחק קופון">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+            </button>
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderCouponsView(snapshot) {
+    const container = document.getElementById('couponsContainer');
+    const badge = document.getElementById('activeCouponsBadge');
+    const coupons = snapshot.data.coupons || [];
+    const active = coupons.filter((c) => !c.used);
+    const used = coupons.filter((c) => c.used);
+
+    if (badge) {
+      badge.textContent = String(active.length);
+      badge.classList.toggle('hidden', active.length === 0);
+    }
+
+    if (!container) return;
+
+    if (coupons.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">🎟️</div>
+          <h3>עדיין אין קופונים שמורים</h3>
+          <p>הדביקו למעלה הודעת SMS או וואטסאפ של קופון — האפליקציה תסנן רק את החלק החשוב ותשתף עם כל בני הבית לקופה.</p>
+        </div>
+      `;
+      return;
+    }
+
+    let html = '';
+    if (active.length) {
+      html += active.map(renderCouponCard).join('');
+    }
+    if (used.length) {
+      html += `<div class="checked-divider"><span>קופונים שמומשו (${used.length})</span></div>`;
+      html += used.map(renderCouponCard).join('');
+    }
     container.innerHTML = html;
   }
 
@@ -492,6 +602,7 @@
     renderListsBar,
     renderActiveList,
     renderFrequentView,
+    renderCouponsView,
     renderParsePreview,
     renderCategoryGrid,
     renderEmojiPicker,
